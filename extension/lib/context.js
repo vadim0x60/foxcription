@@ -213,7 +213,17 @@
     return { distance: prev[y.length], words: x.length };
   }
 
-  const api = { extractKeywords, buildPrompt, cleanKeywords, fitInsertion, wordDistance, tail };
+  // Whether a control's label, title, class, or icon name says it is the
+  // site's own dictation button ("Search by voice", "Dictate button",
+  // class "micButton"). Voice-message recorders and voice-chat modes are not
+  // dictation, so they do not count.
+  function isMicControl(text) {
+    const t = String(text || "").replace(/([a-z])([A-Z])/g, "$1 $2").replace(/[_-]/g, " ");
+    if (/\bvoice\s*(message|note|memo|mode|chat|call)/i.test(t)) return false;
+    return /\b(mic|microphone|dictat\w*|voice|speech\s*(to\s*text|input|recognition))\b/i.test(t);
+  }
+
+  const api = { extractKeywords, buildPrompt, cleanKeywords, fitInsertion, wordDistance, tail, isMicControl };
   root.FoxContext = api;
   if (typeof module !== "undefined") module.exports = api;
 })(typeof globalThis !== "undefined" ? globalThis : this);

@@ -64,3 +64,12 @@ test("word distance counts word edits, ignoring case and spacing", () => {
   assert.deepEqual(C.wordDistance("The Tsar shards", "the  Zarr shards"), { distance: 1, words: 3 });
   assert.deepEqual(C.wordDistance("a b c", "c"), { distance: 2, words: 3 });
 });
+
+test("recognises a site's dictation button but not voice messages or look-alike words", () => {
+  for (const s of ["Search by voice", "Dictate button", "micButton", "voice-search-icon", "Start dictation", "Use microphone", "speech_to_text"]) {
+    assert.ok(C.isMicControl(s), s);
+  }
+  for (const s of ["Send voice message", "Start voice mode", "Record voice note", "Microsoft", "Dynamic", "speech-bubble comments", "Attach files", ""]) {
+    assert.ok(!C.isMicControl(s), s);
+  }
+});

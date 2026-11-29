@@ -252,8 +252,38 @@
     document.documentElement.appendChild(host);
   }
 
+  // The site's own mic button next to the field (ChatGPT, Google Search). The
+  // user would rather use it, since the site knows more than the page shows.
+  // Searches the field's composer: its ancestors until one grows much taller
+  // than the field (Gemini's mic is six levels up), and its form.
+  function hasSiteMic(el) {
+    const height = el.getBoundingClientRect().height;
+    const form = el.closest("form");
+    for (let node = el.parentElement, i = 0; node && node !== document.body && i < 10; node = node.parentElement, i++) {
+      if (node !== form && node.getBoundingClientRect().height > height + 160) break;
+      if (hasMicButton(node)) return true;
+    }
+    return !!form && hasMicButton(form);
+  }
+
+  function hasMicButton(scope) {
+    for (const b of scope.querySelectorAll("button, [role=button], input[type=button], input[type=image]")) {
+      if (!b.getBoundingClientRect().width) continue;
+      const icon = b.querySelector("svg");
+      const use = b.querySelector("use");
+      const label = [
+        b.getAttribute("aria-label"), b.title, b.id, b.getAttribute("data-testid"), b.getAttribute("alt"),
+        b.className?.baseVal ?? b.className, icon && icon.getAttribute("aria-label"),
+        icon && (icon.className?.baseVal ?? ""), use && use.getAttribute("href"), b.textContent.trim().slice(0, 40),
+      ].join(" ");
+      if (FoxContext.isMicControl(label)) return true;
+    }
+    return false;
+  }
+
   function render() {
-    const visible = field && field.isConnected && (state !== "idle" || (showButton && editableOf(deepActive()) === field));
+    const visible = field && field.isConnected &&
+      (state !== "idle" || (showButton && editableOf(deepActive()) === field && !hasSiteMic(field)));
     if (!visible) { if (button) button.hidden = true; return; }
     ensureUi();
     const r = field.getBoundingClientRect();
