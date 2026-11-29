@@ -1,0 +1,61 @@
+#!/usr/bin/env bash
+# Prepares an Amp orb to run Foxcription's end-to-end test in real Firefox:
+# Firefox + geckodriver, PulseAudio and sox, piper with a voice, and a Python
+# venv with Selenium and the local Whisper server's dependencies.
+set -euo pipefail
+cd "$(dirname "$0")/.."
+
+GECKODRIVER_VERSION=0.37.1
+VENV="$HOME/.venv-foxcription"
+BIN="$HOME/.local/bin"
+VOICES="$HOME/voices"
+VOICE=en_US-lessac-medium
+mkdir -p "$BIN" "$VOICES"
+
+step() { echo "== $1 ($(date -u +%H:%M:%S))"; }
+
+step "system packages"
+missing=()
+for p in pulseaudio pulseaudio-utils sox xz-utils bzip2; do
+  dpkg -s "$p" >/dev/null 2>&1 || missing+=("$p")
+done
+if ((${#missing[@]})); then
+  sudo apt-get update -qq
+  sudo DEBIAN_FRONTEND=noninteractive apt-get install -y -qq "${missing[@]}"
+fi
+
+step "Firefox"
+if [ ! -x "$HOME/firefox/firefox" ]; then
+  tmp=$(mktemp -d)
+  curl -fsSL "https://download.mozilla.org/?product=firefox-latest-ssl&os=linux64&lang=en-US" -o "$tmp/firefox.tar"
+  tar -xf "$tmp/firefox.tar" -C "$HOME"
+  rm -rf "$tmp"
+fi
+ln -sf "$HOME/firefox/firefox" "$BIN/firefox"
+firefox --version
+
+step "geckodriver $GECKODRIVER_VERSION"
+if ! "$BIN/geckodriver" --version 2>/dev/null | grep -q "geckodriver $GECKODRIVER_VERSION"; then
+  curl -fsSL "https://github.com/mozilla/geckodriver/releases/download/v$GECKODRIVER_VERSION/geckodriver-v$GECKODRIVER_VERSION-linux64.tar.gz" \
+    | tar -xz -C "$BIN"
+fi
+
+step "Python venv"
+[ -x "$VENV/bin/python" ] || uv venv -q "$VENV"
+VIRTUAL_ENV="$VENV" uv pip install -q -r server/requirements.txt selenium piper-tts
+ln -sf "$VENV/bin/piper" "$BIN/piper"
+
+step "piper voice $VOICE"
+for f in "$VOICE.onnx" "$VOICE.onnx.json"; do
+  [ -s "$VOICES/$f" ] || curl -fsSL -o "$VOICES/$f" \
+    "https://huggingface.co/rhasspy/piper-voices/resolve/main/en/en_US/lessac/medium/$f"
+done
+
+step "Whisper models"
+HF_HUB_DISABLE_PROGRESS_BARS=1 "$VENV/bin/python" -c "
+from faster_whisper import WhisperModel
+for m in ['base.en', 'small.en']:
+    WhisperModel(m, device='cpu', compute_type='int8')
+"
+
+step "done"

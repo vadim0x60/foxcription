@@ -1,0 +1,5 @@
+services:
+  stt:
+    command: ~/.venv-foxcription/bin/python server/foxcription_server.py
+    port: 8765
+    health: /v1/models
