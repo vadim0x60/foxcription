@@ -1,0 +1,60 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Foxcription settings</title>
+  <style>
+    body { font: 14px system-ui, sans-serif; max-width: 640px; margin: 2em auto; padding: 0 1em; color: #222; }
+    label { display: block; margin: 1.1em 0 .3em; font-weight: 600; }
+    input[type=text], input[type=password], input[type=number], select { width: 100%; padding: 6px; box-sizing: border-box; }
+    .hint { color: #666; font-size: 12px; margin-top: .3em; }
+    .check { font-weight: normal; }
+    #status { margin-left: 1em; color: #187a2f; }
+  </style>
+</head>
+<body>
+  <h1>Foxcription</h1>
+  <p>Press <kbd>Alt+Shift+D</kbd> or the microphone button in any text field, speak, then press it again.
+    <kbd>Esc</kbd> cancels. Change the shortcut in <em>about:addons → Manage Extension Shortcuts</em>.</p>
+
+  <label for="baseUrl">API base URL</label>
+  <input type="text" id="baseUrl">
+  <div class="hint">Any OpenAI-compatible server: <code>https://api.openai.com/v1</code>, or
+    <code>http://localhost:8765/v1</code> for the bundled local Whisper server.</div>
+
+  <label for="apiKey">API key</label>
+  <input type="password" id="apiKey" autocomplete="off">
+  <div class="hint">Stored in this browser only. Leave empty for a local server.</div>
+
+  <label for="model">Transcription model</label>
+  <input type="text" id="model">
+  <div class="hint"><code>gpt-transcribe</code>, <code>whisper-1</code>, or the local server's model name.</div>
+
+  <label for="language">Language (optional)</label>
+  <input type="text" id="language" placeholder="en">
+
+  <label class="check"><input type="checkbox" id="useContext"> Use page context and the text already in the field</label>
+  <div class="hint">Sends a short list of rare terms from the page, plus the text before the cursor, with your audio.</div>
+
+  <label for="keywordsMode">How to send page terms</label>
+  <select id="keywordsMode">
+    <option value="auto">Automatic: keywords field for gpt-transcribe, prompt for Whisper</option>
+    <option value="field">Keywords field</option>
+    <option value="prompt">Inside the prompt</option>
+  </select>
+
+  <label for="maxKeywords">Maximum page terms</label>
+  <input type="number" id="maxKeywords" min="0" max="50">
+  <div class="hint">Fewer, better terms work better than long lists.</div>
+
+  <label for="correctionModel">Correction model (optional)</label>
+  <input type="text" id="correctionModel" placeholder="e.g. gpt-5-mini">
+  <div class="hint">A chat model on the same server rereads the transcript with the page context and fixes misheard
+    names. Corrections that change more than about a third of the words are discarded.</div>
+
+  <label class="check"><input type="checkbox" id="showButton"> Show the microphone button in focused fields</label>
+
+  <p><button id="save">Save</button><span id="status"></span></p>
+  <script src="options.js"></script>
+</body>
+</html>

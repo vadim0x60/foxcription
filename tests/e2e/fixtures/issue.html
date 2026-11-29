@@ -1,0 +1,48 @@
+<!doctype html>
+<html>
+<head>
+  <meta charset="utf-8">
+  <title>Diarization fails on Zarr shards after Traefik upgrade · Issue #412 · lab/voice-pipeline</title>
+  <meta name="description" content="Issue tracker for the voice pipeline project">
+  <style>
+    body { font: 15px system-ui, sans-serif; max-width: 780px; margin: 1.5em auto; color: #222; }
+    .comment { border: 1px solid #ddd; border-radius: 6px; margin: 1em 0; padding: .6em 1em; }
+    .author { font-weight: 600; }
+    textarea, input, [contenteditable] { width: 100%; box-sizing: border-box; font: inherit; padding: 8px; border: 1px solid #bbb; border-radius: 6px; }
+    textarea { height: 110px; }
+    [contenteditable] { min-height: 70px; }
+    label { display: block; font-weight: 600; margin: 1em 0 .3em; }
+    nav { color: #666; font-size: 13px; }
+  </style>
+</head>
+<body>
+  <nav>Home · Projects · voice-pipeline · Issues · Pull requests · Settings · Help · About us · Privacy policy</nav>
+  <h1>Diarization fails on Zarr shards after Traefik upgrade</h1>
+  <p>Opened 3 days ago · 4 comments · Labels: bug, infrastructure</p>
+
+  <div class="comment"><span class="author">Siobhan Ní Bhriain</span>
+    <p>Since we upgraded Traefik last week, the pyannote diarization job cannot read the Zarr shards. The Kustomize
+      overlay for the staging cluster still points at the old ingress. Tadhg's recordings from the Ljubljana
+      workshop are the ones that fail most often.</p></div>
+
+  <div class="comment"><span class="author">Aoife Gallagher</span>
+    <p>I can reproduce it. The Zarr shards are fine locally, so this is the ingress, not the data. Siobhan, did you
+      change the Kustomize overlay or only the Traefik chart? I will check the Ljubljana recordings again tomorrow.</p></div>
+
+  <div class="comment"><span class="author">Niamh Ó Súilleabháin</span>
+    <p>Unrelated, but while the cluster is down I benchmarked the Tsetlin machine classifier against XGBoost on the
+      speaker embeddings. The Tsetlin machine is slower but easier to interpret. Full numbers are in the wiki.</p></div>
+
+  <div class="comment"><span class="author">Tadhg Mac Cárthaigh</span>
+    <p>The pyannote version did not change. Happy to rerun my recordings once the ingress is fixed.</p></div>
+
+  <label for="subject">Meeting note title</label>
+  <input id="subject" type="text" value="Sync with Caoimhe:">
+
+  <label for="reply">Add a comment</label>
+  <textarea id="reply" placeholder="Leave a comment"></textarea>
+
+  <label id="notes-label">Release notes</label>
+  <div id="notes" contenteditable="true" aria-labelledby="notes-label"></div>
+</body>
+</html>

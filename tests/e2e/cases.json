@@ -1,0 +1,32 @@
+[
+  {
+    "id": "reply-names",
+    "field": "reply",
+    "say": "Thanks Siobhan, I will rerun the pyannote diarization on the Tadhg recordings tonight.",
+    "terms": ["Siobhan", "pyannote", "Tadhg"]
+  },
+  {
+    "id": "reply-infra",
+    "field": "reply",
+    "say": "The ingress still fails after the Traefik upgrade, so please check the Kustomize overlay.",
+    "terms": ["Traefik", "Kustomize"]
+  },
+  {
+    "id": "reply-places",
+    "field": "reply",
+    "say": "Could Aoife confirm that the Zarr shards are readable from Ljubljana?",
+    "terms": ["Aoife", "Zarr", "Ljubljana"]
+  },
+  {
+    "id": "notes-benchmark",
+    "field": "notes",
+    "say": "Niamh benchmarked the Tsetlin machine against XGBoost.",
+    "terms": ["Niamh", "Tsetlin", "XGBoost"]
+  },
+  {
+    "id": "subject-field-text",
+    "field": "subject",
+    "say": "Caoimhe will send the slides on Monday.",
+    "terms": ["Caoimhe"]
+  }
+]

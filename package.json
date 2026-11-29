@@ -1,0 +1,12 @@
+{
+  "name": "foxcription",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Context-aware speech-to-text for every text field in Firefox",
+  "scripts": {
+    "test": "node --test tests/",
+    "lint": "npx -y web-ext lint -s extension",
+    "build": "npx -y web-ext build -s extension -a dist --overwrite-dest",
+    "start": "npx -y web-ext run -s extension"
+  }
+}

@@ -1,0 +1,6 @@
+faster-whisper>=1.1
+# faster-whisper 1.2 passes an argument PyAV 16 removed.
+av<16
+fastapi
+uvicorn
+python-multipart
